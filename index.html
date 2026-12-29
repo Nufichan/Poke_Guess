@@ -156,12 +156,33 @@ a:focus-visible, button:focus-visible, input:focus-visible, .card:focus-visible{
 .card:hover{transform:translateY(-5px) scale(1.05); box-shadow:0 0 14px rgba(255,255,255,0.6), 0 0 22px var(--cat-accent,#ffcb05);}
 .card.removed{opacity:0.32;}
 .card.removed::after{content:"✖"; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:30px; color:#e63946; font-weight:900;}
-
+body:is([data-music-role="attack-on-titan"], [data-music-role^="genshin-impact-"]) .card{
+  padding:0; aspect-ratio:1/1; overflow:hidden;
+}
+body:is([data-music-role="attack-on-titan"], [data-music-role^="genshin-impact-"]) .card img{
+  position:absolute; inset:1px;
+  width:calc(100% - 2px); height:calc(100% - 2px);
+  object-fit:cover; border-radius:13px;
+}
+body:is([data-music-role="attack-on-titan"], [data-music-role^="genshin-impact-"]) .card .cname{
+  position:absolute; left:1px; right:1px; bottom:1px; margin:0; padding:14px 4px 4px;
+  color:#fff; background:linear-gradient(transparent, rgba(0,0,0,.75));
+  border-radius:0 0 13px 13px;
+}
 
 footer.credit{margin-top:34px; font-size:12px; opacity:0.75; text-align:center; font-weight:600;}
 
 @media (prefers-reduced-motion: reduce){
   *{animation-duration:0.001s !important; animation-iteration-count:1 !important; transition-duration:0.001s !important;}
+}
+body:is([data-music-role="attack-on-titan"], [data-music-role^="genshin-impact-"]) .secret{
+  padding:1px; overflow:hidden;
+}
+body:is([data-music-role="attack-on-titan"], [data-music-role^="genshin-impact-"]) .secret img{
+  width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; display:block; border-radius:21px;
+}
+body:is([data-music-role="attack-on-titan"], [data-music-role^="genshin-impact-"]) .secret h2{
+  margin:0; padding:5px 10px 7px; font-size:16px; line-height:1.2;
 }
 
 .music-launcher{
@@ -327,6 +348,7 @@ const CATEGORY_DEFS = [
   { label:"Pseudo Dragon", type:"pokemon", accent:["#c98a4b","#4c7a72"], names:["Dragonite","Kingdra","Tyranitar","Flygon","Salamence","Metagross","Garchomp","Haxorus","Hydreigon","Tyrantrum","Noivern","Goodra","Hisuian Goodra","Turtonator","Kommo-o","Dracozolt","Dracovish","Dragapult","Baxcalibur","Hydrapple","Archaludon"] },
   { label:"Companion", type:"character", accent:["#ff9aa2","#4fc3f7"], names:["Ash","Misty","Brock","Gary","Jessie","James","Tracey","May","Max","Dawn","Paul","Iris","Cilan","N","Serena","Clemont","Bonnie","Lillie","Mallow","Lana","Kiawe","Sophocles","Alain","Gladion","Goh","Chloe","Leon","Liko","Roy","Friede"] },
   { label:"Champs/Villains", folder:"Champs&Villains", type:"character", accent:["#e63946","#1d1b3a"], names:["Giovanni","Archer","Lance","Maxie","Archie","Wallace","Steven","Cyrus","Cynthia","Volo","Ghetsis","Colress","Alder","Iris","Lysandre","Diantha","Lusamine","Guzma","Rose","Oleana","Leon","Sada","Turo","Nemona"] },
+  { label:"Attack on Titan", type:"character", accent:["#3ddc84","#3b4cca"], names:["Eren Yeager","Mikasa Ackerman","Armin Arlett","Grisha Yeager","Levi Ackerman","Erwin Smith","Hange Zoë","Jean Kirstein","Connie Springer","Sasha Blouse","Historia Reiss","Yelena","Floch Forster","Reiner Braun","Annie Leonhart","Bertholdt Hoover","Pieck Finger","Porco Galliard","Zeke Yeager","Falco Grice","Gabi Braun","Lara Tybur","Eren Kruger","Theo Magath","Keith Shadis","Kenny Ackerman","Nicolo","Onyankopon","Karl Fritz","Founder Ymir"] },
 ];
 
 const CATEGORIES = CATEGORY_DEFS.map(def=>{
@@ -555,6 +577,95 @@ function renderBoard(catId){
 
   newRound();
 }
+(function(){
+  const GENSHIN = {
+    label: "Genshin Impact",
+    accent: ["#bf8a68", "#dac8b7"],
+    regions: [
+      { label:"Mondstadt", accent:["#2fd1b0","#6ee7d0"], names:["Traveler","Amber","Kaeya","Lisa","Barbara","Razor","Fischl","Bennett","Noelle","Sucrose","Jean","Diluc","Mona","Venti","Klee","Diona","Albedo","Rosaria","Eula","Aloy","Mika","Dahlia","Durin","Varka","Prune","Nicole","Lohen"] },
+      { label:"Liyue", accent:["#fab632","#d99a2b"], names:["Xiangling","Beidou","Xingqiu","Ningguang","Chongyun","Qiqi","Keqing","Xinyan","Zhongli","Ganyu","Xiao","Hu Tao","Yanfei","Yun Jin","Shenhe","Yelan","Yaoyao","Baizhu","Gaming","Xianyun","Lan Yan","Zibai","Pingmo","Qingping"] },
+      { label:"Inazuma", accent:["#c06af0","#8b3fd9"], names:["Kaedehara Kazuha","Kamisato Ayaka","Sayu","Yoimiya","Kujou Sara","Raiden Shogun","Sangonomiya Kokomi","Thoma","Gorou","Arataki Itto","Yae Miko","Kamisato Ayato","Kuki Shinobu","Shikanoin Heizou","Kirara","Chiori","Yumemizuki Mizuki"] },
+      { label:"Sumeru", accent:["#9fcf3b","#4aa83a"], names:["Collei","Tighnari","Dori","Candace","Cyno","Nilou","Nahida","Layla","Faruzan","Wanderer","Alhaitham","Dehya","Kaveh","Sethos"] },
+      { label:"Fontaine", accent:["#3fb8f5","#1d6fe0"], names:["Lynette","Lyney","Freminet","Neuvillette","Wriothesley","Charlotte","Furina","Navia","Chevreuse","Arlecchino","Clorinde","Sigewinne","Emilie","Escoffier","Skirk"] },
+      { label:"Natlan", accent:["#f26a3a","#d93a2b"], names:["Kachina","Mualani","Kinich","Xilonen","Ororon","Chasca","Citlali","Mavuika","Iansan","Varesa","Ifa"] },
+      { label:"Nod-Krai", accent:["#77b6df","#bccde7"], names:["Ineffa","Aino","Lauma","Flins","Nefer","Jahoda","Columbina","Illuga","Linnea"] },
+      { label:"Snezhnaya", accent:["#9db5db","#19508f"], names:["Childe","Sandrone","Alyosha","Odette","Vesna","Vodyanitsa","Valeriy","Mitya","Danica","Anastasya"] },
+    ],
+  };
+
+  const parentId = slugify(GENSHIN.label);
+  const acc = a => ({a:a[0], b:a[1]});
+  const regionCats = GENSHIN.regions.map(r=>{
+    const folder = GENSHIN.label + "/" + r.label;
+    return {
+      id: slugify(GENSHIN.label + " " + r.label),
+      label: r.label, type: "character", hidden: true, parent: parentId,
+      icon: photoUrl(folder, "Menu"), accent: acc(r.accent),
+      items: r.names.map(n=>[n, photoUrl(folder, n)]),
+    };
+  });
+  const parentCat = {
+    id: parentId, label: GENSHIN.label, type: "character",
+    icon: photoUrl(GENSHIN.label, "Menu"), accent: acc(GENSHIN.accent),
+    items: regionCats.flatMap(c=>c.items), regionIds: regionCats.map(c=>c.id),
+  };
+  const aot = CATEGORIES.findIndex(c=>c.id==='attack-on-titan');
+  CATEGORIES.splice(aot < 0 ? CATEGORIES.length : aot + 1, 0, parentCat);
+  regionCats.forEach(c=>CATEGORIES.push(c));
+  [parentCat, ...regionCats].forEach(c=>{ ACCENTS[c.id] = c.accent; });
+  const hiddenIds = new Set(regionCats.map(c=>c.id));
+
+  const _renderHome = renderHome;
+  renderHome = function(){
+    _renderHome();
+    document.querySelectorAll('#catGrid .cat-card').forEach(a=>{
+      if(hiddenIds.has((a.getAttribute('href')||'').replace('#/cat/',''))) a.remove();
+    });
+    const shown = CATEGORIES.filter(c=>!c.hidden);
+    const footer = document.querySelector('footer.credit');
+    if(footer) footer.textContent = shown.length + ' categories · ' + shown.reduce((s,c)=>s+c.items.length,0) + ' to guess';
+  };
+
+  const _renderBoard = renderBoard;
+  renderBoard = function(catId){
+    const cat = CATEGORIES.find(c=>c.id===catId);
+    if(cat && cat.regionIds){
+      setBodyAccent(cat.id);
+      const view = document.createElement('div');
+      view.className = 'view';
+      view.innerHTML = `
+        <div class="board-top">
+          <a class="back-btn" href="#/">← Categories</a>
+          <div class="board-title">${cat.label}</div>
+          <div></div>
+        </div>
+        <div class="cat-grid"></div>`;
+      const grid = view.querySelector('.cat-grid');
+      cat.regionIds.forEach(id=>{
+        const r = CATEGORIES.find(c=>c.id===id);
+        const card = document.createElement('a');
+        card.href = '#/cat/' + r.id;
+        card.className = 'cat-card';
+        card.style.setProperty('--cat-accent', r.accent.a);
+        card.innerHTML = `
+          <img src="${r.icon}" alt="">
+          <div class="cat-info">
+            <div class="cat-name">${r.label}</div>
+            <div class="cat-meta"><span class="cat-count">${r.items.length} Characters</span></div>
+          </div>`;
+        grid.appendChild(card);
+      });
+      app.appendChild(view);
+      return;
+    }
+    _renderBoard(catId);
+    if(cat && cat.parent){
+      const parent = CATEGORIES.find(c=>c.id===cat.parent);
+      const back = app.querySelector('.back-btn');
+      if(back){ back.href = '#/cat/' + parent.id; back.textContent = '← ' + parent.label; }
+    }
+  };
+})();
 
 window.addEventListener('hashchange', render);
 window.addEventListener('resize', ()=>{ /* no-op, kept light */ });
@@ -577,7 +688,17 @@ const roleTracks = [
   {name: "paradox-ub", src: "https://raw.githubusercontent.com/Nufichan/Poke_Guess2.0/main/Audio/Paradox.m4a"},
   {name: "pseudo-dragon", src: "https://raw.githubusercontent.com/Nufichan/Poke_Guess2.0/main/Audio/PseudoDragon.m4a"},
   {name: "champs-villains", src: "https://raw.githubusercontent.com/Nufichan/Poke_Guess2.0/main/Audio/Villain.m4a"},
-  {name: "companion", src: "https://raw.githubusercontent.com/Nufichan/Poke_Guess2.0/main/Audio/Companion.m4a"}
+  {name: "companion", src: "https://raw.githubusercontent.com/Nufichan/Poke_Guess2.0/main/Audio/Companion.m4a"},
+  {name: "attack-on-titan", src: "https://raw.githubusercontent.com/Nufichan/Poke_Guess2.0/main/Audio/AoT.m4a"},
+  {name: "genshin-impact", src: "https://raw.githubusercontent.com/Nufichan/Poke_Guess2.0/main/Audio/Genshin.m4a"},
+  {name: "genshin-impact-mondstadt", src: "https://raw.githubusercontent.com/Nufichan/Poke_Guess2.0/main/Audio/Mondstadt.m4a"},
+  {name: "genshin-impact-liyue", src: "https://raw.githubusercontent.com/Nufichan/Poke_Guess2.0/main/Audio/Liyue.m4a"},
+  {name: "genshin-impact-inazuma", src: "https://raw.githubusercontent.com/Nufichan/Poke_Guess2.0/main/Audio/Inazuma.m4a"},
+  {name: "genshin-impact-sumeru", src: "https://raw.githubusercontent.com/Nufichan/Poke_Guess2.0/main/Audio/Sumeru.m4a"},
+  {name: "genshin-impact-fontaine", src: "https://raw.githubusercontent.com/Nufichan/Poke_Guess2.0/main/Audio/Fontaine.m4a"},
+  {name: "genshin-impact-natlan", src: "https://raw.githubusercontent.com/Nufichan/Poke_Guess2.0/main/Audio/Natlan.m4a"},
+  {name: "genshin-impact-nod-krai", src: "https://raw.githubusercontent.com/Nufichan/Poke_Guess2.0/main/Audio/Nod-Krai.m4a"},
+  {name: "genshin-impact-snezhnaya", src: "https://raw.githubusercontent.com/Nufichan/Poke_Guess2.0/main/Audio/Snezhnaya.m4a"}
 ];
 const homeTracks = [
   {name: "Home 1", src: "https://raw.githubusercontent.com/Nufichan/Poke_Guess2.0/main/Audio/Home/1.m4a"},
